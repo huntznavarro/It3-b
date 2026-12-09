@@ -65,6 +65,9 @@ CREATE TABLE IF NOT EXISTS assignments(
     assignment_end_date TIMESTAMP NULL
         DEFAULT NULL,
 
+    -- undercover identity used for surveillance
+    cover_role VARCHAR(100) NULL,
+
     assignment_status ENUM('active','completed','cancelled') NOT NULL
         DEFAULT 'active',
 

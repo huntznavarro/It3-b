@@ -306,6 +306,7 @@ if ($section === 'assignments' && $action === 'create' && $_SERVER['REQUEST_METH
     $shift      = trim($_POST['shift_name'] ?? 'whole_day');
     $assignmentDate    = trim($_POST['assignment_date'] ?? '');
     $assignmentEndDate = trim($_POST['assignment_end_date'] ?? '');
+    $coverRole         = trim($_POST['cover_role'] ?? '');
 
     if ($assignmentDate === '') {
         $assignmentDate = date('Y-m-d H:i:s');
@@ -334,9 +335,10 @@ if ($section === 'assignments' && $action === 'create' && $_SERVER['REQUEST_METH
                 baranggay_id,
                 shift_name,
                 assignment_date,
-                assignment_end_date
+                assignment_end_date,
+                cover_role
             )
-            VALUES (?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?)
         ");
 
         try {
@@ -345,7 +347,8 @@ if ($section === 'assignments' && $action === 'create' && $_SERVER['REQUEST_METH
                 $barangayId,
                 $shift,
                 $assignmentDate,
-                $assignmentEndDate !== '' ? $assignmentEndDate : null
+                $assignmentEndDate !== '' ? $assignmentEndDate : null,
+                $coverRole !== '' ? $coverRole : null
             ]);
         } catch (PDOException $e) {
             // Handle auto-increment corruption (MySQL error 1467)
@@ -357,7 +360,8 @@ if ($section === 'assignments' && $action === 'create' && $_SERVER['REQUEST_METH
                     $barangayId,
                     $shift,
                     $assignmentDate,
-                    $assignmentEndDate !== '' ? $assignmentEndDate : null
+                    $assignmentEndDate !== '' ? $assignmentEndDate : null,
+                    $coverRole !== '' ? $coverRole : null
                 ]);
             } else {
                 throw $e;
@@ -959,6 +963,14 @@ if ($section === 'assignments' && $action === 'done') {
                         name="assignment_end_date"
                     />
                 </p>
+                <p>
+                    <label>Cover Role (undercover)</label>
+                    <br>
+                    <input type="text"
+                        name="cover_role"
+                        placeholder="e.g. fish vendor, siopao vendor"
+                    />
+                </p>
 
                 <button type="submit">
                     Assign
@@ -1034,6 +1046,7 @@ if ($section === 'assignments' && $action === 'done') {
                         <th>Agent</th>
                         <th>Barangay</th>
                         <th>Shift</th>
+                        <th>Cover Role</th>
                         <th>Status</th>
                         <th>Assignment Date</th>
                         <th>Assignment End Date</th>
@@ -1054,6 +1067,9 @@ if ($section === 'assignments' && $action === 'done') {
                             </td>
                             <td>
                                 <?= htmlspecialchars($as['shift_name']) ?>
+                            </td>
+                            <td>
+                                <?= htmlspecialchars($as['cover_role'] ?? '') ?>
                             </td>
                             <td>
                                 <?= htmlspecialchars($as['assignment_status']) ?>
