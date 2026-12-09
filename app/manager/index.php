@@ -397,10 +397,11 @@ if ($section === 'assignments' && $action === 'update') {
         $agentId           = (int) ($_POST['agent_id'] ?? 0);
         $barangayId        = (int) ($_POST['barangay_id'] ?? 0);
         $shift             = trim($_POST['shift_name'] ?? 'whole_day');
-        $assignmentDate    = trim($_POST['assignment_date'] ?? '');
-        $assignmentEndDate = trim($_POST['assignment_end_date'] ?? '');
+    $assignmentDate    = trim($_POST['assignment_date'] ?? '');
+    $assignmentEndDate = trim($_POST['assignment_end_date'] ?? '');
+    $coverRole         = trim($_POST['cover_role'] ?? '');
 
-        if ($agentId > 0 && $barangayId > 0) {
+    if ($agentId > 0 && $barangayId > 0) {
 
             $stmt = $pdo->prepare("
                 UPDATE assignments
@@ -409,7 +410,8 @@ if ($section === 'assignments' && $action === 'update') {
                     baranggay_id = ?,
                     shift_name = ?,
                     assignment_date = ?,
-                    assignment_end_date = ?
+                    assignment_end_date = ?,
+                    cover_role = ?
                 WHERE assignment_id = ?
             ");
 
@@ -419,6 +421,7 @@ if ($section === 'assignments' && $action === 'update') {
                 $shift,
                 $assignmentDate,
                 $assignmentEndDate !== '' ? $assignmentEndDate : null,
+                $coverRole !== '' ? $coverRole : null,
                 $id
             ]);
 
@@ -1026,6 +1029,11 @@ if ($section === 'assignments' && $action === 'done') {
                     <label>Assignment End Date</label>
                     <br>
                     <input type="datetime-local" name="assignment_end_date" value="<?= $assignment['assignment_end_date'] ? date('Y-m-d\TH:i', strtotime($assignment['assignment_end_date'])) : '' ?>" />
+                </p>
+                <p>
+                    <label>Cover Role (undercover)</label>
+                    <br>
+                    <input type="text" name="cover_role" value="<?= htmlspecialchars($assignment['cover_role'] ?? '') ?>" placeholder="e.g. fish vendor, siopao vendor" />
                 </p>
 
                 <button type="submit">
