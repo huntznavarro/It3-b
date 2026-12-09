@@ -25,6 +25,29 @@ $initials = $agent
     )
     : 'AG';
 
+// ---------- Current Mission (active assignment) ----------
+$currentMission = null;
+if ($agentId) {
+    $stmt = $pdo->prepare("
+        SELECT
+            a.assignment_id,
+            a.shift_name,
+            a.assignment_date,
+            b.baranggay_name,
+            b.baranggay_location,
+            b.area_description
+        FROM assignments a
+        INNER JOIN baranggay b
+            ON a.baranggay_id = b.baranggay_id
+        WHERE a.agent_id = :aid
+        AND a.assignment_status = 'active'
+        ORDER BY a.assignment_date DESC
+        LIMIT 1
+    ");
+    $stmt->execute([':aid' => $agentId]);
+    $currentMission = $stmt->fetch();
+}
+
 // ---------- 2. KPI COUNTS ----------
 $totalAcc   = 0;
 $monthAcc   = 0;
@@ -437,6 +460,38 @@ if ($agentId) {
             </div>
 
         <?php else: ?>
+
+            <!-- Current Mission Card -->
+            <?php if ($currentMission): ?>
+                <div class="stat-card" style="border-top-color: #f44336; margin-bottom: 1.5rem;">
+                    <div class="stat-header">
+                        <span class="stat-label">Current Mission</span>
+                        <span class="material-icons" style="color: #f44336;">location_on</span>
+                    </div>
+                    <div class="stat-number" style="font-size: 1.3rem;">
+                        <?= htmlspecialchars($currentMission['baranggay_name']) ?>
+                    </div>
+                    <div class="stat-sub">
+                        <?= htmlspecialchars($currentMission['baranggay_location']) ?> &middot; <?= htmlspecialchars($currentMission['area_description']) ?>
+                    </div>
+                    <div class="stat-sub" style="margin-top: 0.8rem; font-size: 0.8rem; color: #666;">
+                        Shift: <?= htmlspecialchars($currentMission['shift_name']) ?> &middot; Since <?= htmlspecialchars(date('M d, Y H:i', strtotime($currentMission['assignment_date']))) ?>
+                    </div>
+                </div>
+            <?php else: ?>
+                <div class="stat-card" style="border-top-color: #9e9e9e; margin-bottom: 1.5rem;">
+                    <div class="stat-header">
+                        <span class="stat-label">Current Mission</span>
+                        <span class="material-icons" style="color: #9e9e9e;">location_off</span>
+                    </div>
+                    <div class="stat-number" style="font-size: 1.3rem;">
+                        No active mission
+                    </div>
+                    <div class="stat-sub">
+                        You are currently available
+                    </div>
+                </div>
+            <?php endif; ?>
 
             <div class="stats-grid">
 

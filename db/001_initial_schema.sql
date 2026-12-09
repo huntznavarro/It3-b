@@ -19,8 +19,6 @@ CREATE TABLE IF NOT EXISTS activity_logs(
 );
 
 
-
-
 CREATE TABLE IF NOT EXISTS users (
     user_id INT AUTO_INCREMENT PRIMARY KEY,
 

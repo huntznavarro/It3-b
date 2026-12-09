@@ -339,13 +339,30 @@ if ($section === 'assignments' && $action === 'create' && $_SERVER['REQUEST_METH
             VALUES (?, ?, ?, ?, ?)
         ");
 
-        $stmt->execute([
-            $agentId,
-            $barangayId,
-            $shift,
-            $assignmentDate,
-            $assignmentEndDate !== '' ? $assignmentEndDate : null
-        ]);
+        try {
+            $stmt->execute([
+                $agentId,
+                $barangayId,
+                $shift,
+                $assignmentDate,
+                $assignmentEndDate !== '' ? $assignmentEndDate : null
+            ]);
+        } catch (PDOException $e) {
+            // Handle auto-increment corruption (MySQL error 1467)
+            if ($e->getCode() === 'HY000' && str_contains($e->getMessage(), '1467')) {
+                // Try to reset auto-increment and retry once
+                $pdo->exec("ALTER TABLE assignments AUTO_INCREMENT = 1");
+                $stmt->execute([
+                    $agentId,
+                    $barangayId,
+                    $shift,
+                    $assignmentDate,
+                    $assignmentEndDate !== '' ? $assignmentEndDate : null
+                ]);
+            } else {
+                throw $e;
+            }
+        }
 
         $pdo->prepare("
             UPDATE agents
@@ -462,6 +479,7 @@ if ($section === 'assignments' && $action === 'done') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Agent Designation System</title>
 </head>
+<link rel="stylesheet" href="style.css">
 <body>
     <h1>Agent Designation System</h1>
     <a href="../auth/signout.php">Sign Out</a>
