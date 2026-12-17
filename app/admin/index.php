@@ -104,7 +104,7 @@ if ($section === 'activity-logs') {
 
                     <tr>
                         <td>
-                            <?= htmlspecialchars($activity['activity_log_id']) ?>
+                            <?= htmlspecialchars($activity['activity_log']) ?>
                         </td>
 
                         <td>

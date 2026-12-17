@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS activity_logs(
-    activity_log INT AUTO_INCREMENT PRIMARY KEY,
+    activity_log_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id VARCHAR(50),
     user_email VARCHAR(50),
     activity_log_action VARCHAR(50) NOT NULL,
